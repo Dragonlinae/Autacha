@@ -145,7 +145,7 @@ class GameInteraction:
           self.window_position = self.win.get_position()._asdict()
           self.win.to_bottom()
         else:
-          self.win = self.ahk
+          self.win = None
         return {"status": "success"}
 
       case "hookVideo":
@@ -169,18 +169,20 @@ class GameInteraction:
         while self.camera.get_last_frame() is None:
           time.sleep(0.1)
 
-        frame = self.camera.get_last_frame()
-        # print(frame.width, frame.height)
-        if self.win is self.ahk.windows:
+        return {"status": "success"}
+
+      case "syncVideoInputsOffset":
+        if self.win is not None and self.camera is not None:
+          while self.camera.get_last_frame() is None:
+            time.sleep(0.1)
+
+          frame = self.camera.get_last_frame()
+
           for control in self.win.list_controls():
-            # print(control)
-            # print(control.get_position())
             if abs(control.get_position().width - frame.width) < 10 and abs(control.get_position().height - frame.height) < 10:
               self.offset = (control.get_position().x,
                              control.get_position().y)
           print("Offset applied", self.offset)
-
-        return {"status": "success"}
 
       case "setWindowDim":
         if self.win is not None:

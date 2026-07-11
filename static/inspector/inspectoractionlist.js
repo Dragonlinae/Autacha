@@ -22,6 +22,7 @@ import socket from "../managers/socketManager.js";
     "close": "Close Program",
     "hookInputs": "Hook Inputs",
     "hookVideo": "Hook Video",
+    "syncVideoInputsOffset": "Sync Video Inputs Offset",
     "setWindowDim": "Set Window Dimensions",
   }
 
@@ -37,6 +38,7 @@ import socket from "../managers/socketManager.js";
     "close": document.getElementById("action-close-params-template"),
     "hookInputs": document.getElementById("action-input-hook-params-template"),
     "hookVideo": document.getElementById("action-video-hook-params-template"),
+    "syncVideoInputsOffset": document.getElementById("action-video-input-offset-template"),
     "setWindowDim": document.getElementById("action-set-window-dimensions-template"),
   };
 
@@ -378,6 +380,10 @@ import socket from "../managers/socketManager.js";
     socket.emit('input_event', { "type": "hookVideo", "confidence": confidence, "title": title, "callback": true })
   }
 
+  function syncVideoInputsOffset(div) {
+    socket.emit('input_event', { "type": "syncVideoInputsOffset", "callback": true });
+  }
+
   function getWindowDimHook(div) {
     var x = div.querySelector('input[name="xpos"]')
     var y = div.querySelector('input[name="ypos"]')
@@ -413,6 +419,7 @@ import socket from "../managers/socketManager.js";
   actionListFuncs.close = close;
   actionListFuncs.inputHook = inputHook;
   actionListFuncs.videoHook = videoHook;
+  actionListFuncs.syncVideoInputsOffset = syncVideoInputsOffset;
   actionListFuncs.getWindowDimHook = getWindowDimHook;
   actionListFuncs.setWindowDimHook = setWindowDimHook;
 

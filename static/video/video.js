@@ -135,8 +135,8 @@ import { selectedElement } from "../managers/selectedelementManager.js";
   // };
   // vid.src = "/vid";
 
-  const eventSource = new EventSource('/vid');    
-  eventSource.onmessage = function(event) {
+  const eventSource = new EventSource('/vid');
+  eventSource.onmessage = function (event) {
     vid.src = event.data;
   };
 })();
