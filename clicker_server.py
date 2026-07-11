@@ -38,6 +38,27 @@ playing = [False]
 video_overlay_shapes = deque()
 video_overlay_shapes_lock = Lock()
 
+from threading import Thread
+
+def escape_listener():
+  global playing
+  while True:
+    if playing[0]:
+      try:
+        # mode="P" ensures we only check the physical keyboard state,
+        # completely ignoring any synthetic/simulated 'Escape' keystrokes.
+        if gameInteraction.ahk.key_state("Escape", mode="P"):
+          if playing[0]:
+            print("Physical Escape key pressed by user. Stopping automation.")
+            playing[0] = False
+            time.sleep(1) # Debounce to prevent spam
+      except Exception as e:
+        pass
+    time.sleep(0.05)
+
+escape_thread = Thread(target=escape_listener, daemon=True)
+escape_thread.start()
+
 
 # target = 'A_AppData "/Microsoft/Windows/Start Menu/Programs/Google Play Games/Arknights.lnk"'
 # target_title = "Arknights"
@@ -252,6 +273,11 @@ def play_automation_loop(curr):
     changed = False
     match curr.type:
       case "State":
+        if not curr.outgoingEdges:
+          print(f"State {curr.name} has no outgoing edges. Stopping automation.")
+          playing[0] = False
+          break
+
         curr.outgoingEdges.sort(key=cmp_to_key(sort_edges_compare))
         for edgeID in curr.outgoingEdges:
           edge = stateTracker.get_edge(edgeID)

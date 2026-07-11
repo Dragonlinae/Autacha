@@ -4,6 +4,7 @@ import numpy as np
 from threading import Timer
 from ahk import AHK
 
+ahk_inst = AHK(version='v2')
 def drag_mouse(win, start, end, velocity, offset):
   start = (start[0] + offset[0], start[1] + offset[1])
   end = (end[0] + offset[0], end[1] + offset[1])
@@ -15,14 +16,14 @@ def drag_mouse(win, start, end, velocity, offset):
       win.click(start[0] + (end[0] - start[0]) * i / steps,
                 start[1] + (end[1] - start[1]) * i / steps, options="D NA")
     else:
-      AHK.click(start[0] + (end[0] - start[0]) * i / steps,
-                start[1] + (end[1] - start[1]) * i / steps, coord_mode="Screen", direction="D")
+      ahk_inst.click(start[0] + (end[0] - start[0]) * i / steps,
+                start[1] + (end[1] - start[1]) * i / steps, coord_mode="Screen", send_mode="Event", direction="D")
     time.sleep(0.01)
   time.sleep(0.3)
   if win is not None:
     win.click(end[0], end[1], options="U NA")
   else:
-    AHK.click(end[0], end[1], coord_mode="Screen", direction="U")
+    ahk_inst.click(end[0], end[1], coord_mode="Screen", send_mode="Event", direction="U")
 
 
 def mouse_down(win, pos, offset):
@@ -30,14 +31,14 @@ def mouse_down(win, pos, offset):
   if win is not None:
     win.click(pos[0], pos[1], options="D NA")
   else:
-    AHK.click(pos[0], pos[1], coord_mode="Screen", direction="D")
+    ahk_inst.click(pos[0], pos[1], coord_mode="Screen", send_mode="Event", direction="D")
 
 def drag_move(win, pos, offset):
   pos = (pos[0] + offset[0], pos[1] + offset[1])
   if win is not None:
     win.click(pos[0], pos[1], options="D NA")
   else:
-    AHK.mouse_move(pos[0], pos[1], relative=False, blocking=False)
+    ahk_inst.mouse_move(pos[0], pos[1], relative=False, blocking=False)
 
 
 def nodrag_move(win, pos, offset):
@@ -45,7 +46,7 @@ def nodrag_move(win, pos, offset):
   if win is not None:
     win.click(pos[0], pos[1], options="U NA")
   else:
-    AHK.mouse_move(pos[0], pos[1], relative=False, blocking=False)
+    ahk_inst.mouse_move(pos[0], pos[1], relative=False, blocking=False)
 
 
 def mouse_up(win, pos, offset):
@@ -53,7 +54,7 @@ def mouse_up(win, pos, offset):
   if win is not None:
     win.click(pos[0], pos[1], options="U NA")
   else:
-    AHK.click(pos[0], pos[1], coord_mode="Screen", direction="U")
+    ahk_inst.click(pos[0], pos[1], coord_mode="Screen", send_mode="Event", direction="U")
 
 
 def drag_mouse_vec(win, vertices, offset, flag=[True], callback=None, relative=False):
@@ -93,7 +94,14 @@ def drag_mouse_vec(win, vertices, offset, flag=[True], callback=None, relative=F
 
 def click_mouse(win, pos, offset):
   pos = (pos[0] + offset[0], pos[1] + offset[1])
-  win.click(pos[0], pos[1])
+  if win is not None:
+    win.click(pos[0], pos[1], options="D NA")
+    time.sleep(0.05)
+    win.click(pos[0], pos[1], options="U NA")
+  else:
+    ahk_inst.click(pos[0], pos[1], coord_mode="Screen", send_mode="Event", direction="D")
+    time.sleep(0.05)
+    ahk_inst.click(pos[0], pos[1], coord_mode="Screen", send_mode="Event", direction="U")
 
 
 def exec_mouse(win, mouse_event, offset):
